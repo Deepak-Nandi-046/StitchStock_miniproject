@@ -48,6 +48,23 @@ async function adjustStock(productId, delta, conn) {
   return rows[0] ? rows[0].quantity_available : null;
 }
 
+// Edit name / price / category / image / description. Only the fields passed in are changed.
+// Stock is not touched here (use restock / reduce-stock).
+async function update(productId, fields, conn) {
+  const map = { name: 'product_name', price: 'price', category: 'category', image_url: 'image_url', description: 'description' };
+  const sets = [], params = [productId];
+  for (const [key, column] of Object.entries(map)) {
+    if (fields[key] === undefined) continue;
+    params.push(fields[key]);
+    sets.push(`${column} = $${params.length}`);
+  }
+  if (!sets.length) return getById(productId, conn);
+  const rows = await query(
+    `update product set ${sets.join(', ')} where product_id = $1 and is_active returning product_id`,
+    params, conn);
+  return rows.length ? getById(productId, conn) : null;
+}
+
 // Soft delete: hides the product from the shop but keeps order/review history intact.
 async function deactivate(productId, conn) {
   const rows = await query(
@@ -56,4 +73,4 @@ async function deactivate(productId, conn) {
   return rows.length > 0;
 }
 
-module.exports = { list, getById, create, adjustStock, deactivate };
+module.exports = { list, getById, create, update, adjustStock, deactivate };

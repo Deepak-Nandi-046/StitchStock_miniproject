@@ -75,6 +75,7 @@ r.get('/owner/customers/:customerId', ...owner, wrap(ownerData.customer));
 r.get('/owner/reviews', ...owner, wrap(ownerData.reviews));
 r.get('/owner/notifications', ...owner, wrap(ownerData.notifications));
 r.post('/owner/products', ...owner, wrap(o.addProduct));
+r.put('/owner/products/:productId', ...owner, wrap(o.updateProduct));
 r.get('/owner/queue/:productId', ...owner, o.queue);
 r.post('/owner/products/:productId/restock', ...owner, wrap(o.restock));
 r.post('/owner/queue/:productId/allocate', ...owner, wrap(o.allocate));

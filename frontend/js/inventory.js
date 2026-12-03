@@ -1,3 +1,6 @@
+let editingProductId = null;
+let productsById = {};
+let openEditProduct = () => {};
 const ownerUser = guard('owner');
 if (!ownerUser) {
   // guard redirects cross-role visitors
@@ -20,7 +23,7 @@ async function initInventory() {
       </div>
       <div class="add-product-form-modal" id="addProductFormModal" hidden>
         <form class="add-product-form" id="addProductForm">
-          <h2 class="add-product-title">Add <em>Crochet Product</em></h2>
+          <h2 class="add-product-title" id="productFormTitle">Add <em>Crochet Product</em></h2>
           <div class="product-image-uploader">
             <label for="newProductImageFile">
               <img id="newProductImagePreview" class="product-image-preview" src="assets/login-background.jpg" alt="Product preview">
@@ -77,16 +80,47 @@ function bindAddProductForm() {
   const imageFile = document.getElementById('newProductImageFile');
   const preview = document.getElementById('newProductImagePreview');
 
-  document.getElementById('toggleAddProduct').onclick = () => {
+  const setMode = editing => {
+    document.getElementById('productFormTitle').innerHTML = editing ? 'Edit <em>Crochet Product</em>' : 'Add <em>Crochet Product</em>';
+    document.getElementById('submitAddProduct').textContent = editing ? 'Save Changes' : 'Save Design';
+    // Stock is changed with the + Add / - Remove buttons, so hide it (and the unused availability field) when editing.
+    form.querySelector('.design-stock').style.display = editing ? 'none' : '';
+    form.querySelector('.design-availability').style.display = editing ? 'none' : '';
+    document.getElementById('newProductStock').required = !editing;
+  };
+  const closeModal = () => {
+    form.reset();
+    editingProductId = null;
+    setMode(false);
+    preview.src = 'assets/login-background.jpg';
+    modal.hidden = true;
+  };
+  openEditProduct = product => {
+    editingProductId = product.id;
+    setMode(true);
+    document.getElementById('newProductName').value = product.name || '';
+    document.getElementById('newProductPrice').value = product.price ?? '';
+    document.getElementById('newProductDescription').value = product.description || '';
+    document.getElementById('newProductImage').value = product.image_url || '';
+    preview.src = product.image_url || 'assets/login-background.jpg';
+    const category = document.getElementById('newProductCategory');
+    const wanted = product.category || '';
+    if (wanted && ![...category.options].some(option => option.value === wanted || option.text === wanted)) {
+      category.add(new Option(wanted, wanted));
+    }
+    if (wanted) category.value = wanted;
     modal.hidden = false;
     document.getElementById('newProductName').focus();
   };
-  document.getElementById('cancelAddProduct').onclick = () => {
-    form.reset();
-    modal.hidden = true;
+  document.getElementById('toggleAddProduct').onclick = () => {
+    editingProductId = null;
+    setMode(false);
+    modal.hidden = false;
+    document.getElementById('newProductName').focus();
   };
+  document.getElementById('cancelAddProduct').onclick = closeModal;
   modal.onclick = event => {
-    if (event.target === modal) modal.hidden = true;
+    if (event.target === modal) closeModal();
   };
   imageInput.oninput = () => {
     if (imageInput.value.trim()) preview.src = imageInput.value.trim();
@@ -107,18 +141,22 @@ function bindAddProductForm() {
     const submit = document.getElementById('submitAddProduct');
     submit.disabled = true;
     try {
-      const product = await api('/owner/products', 'POST', {
+      const details = {
         name: document.getElementById('newProductName').value,
         price: Number(document.getElementById('newProductPrice').value),
-        stock: Number(document.getElementById('newProductStock').value),
         category: document.getElementById('newProductCategory').value,
         image_url: document.getElementById('newProductImage').value,
         description: document.getElementById('newProductDescription').value
-      });
-      toast(`${product.name} added`);
-      form.reset();
-      preview.src = 'assets/login-background.jpg';
-      modal.hidden = true;
+      };
+      let product;
+      if (editingProductId !== null) {
+        product = await api(`/owner/products/${encodeURIComponent(editingProductId)}`, 'PUT', details);
+        toast(`${product.name} updated`);
+      } else {
+        product = await api('/owner/products', 'POST', { ...details, stock: Number(document.getElementById('newProductStock').value) });
+        toast(`${product.name} added`);
+      }
+      closeModal();
       await refreshInventory();
     } catch (error) {
       toast(error.message);
@@ -144,6 +182,7 @@ function renderInventory(products) {
     host.innerHTML = '<div class="admin-empty">No inventory items yet 🧶</div>';
     return;
   }
+  productsById = Object.fromEntries(products.map(product => [String(product.id), product]));
   host.innerHTML = products.map(product => {
     const stock = Number(product.stock) || 0;
     const fillClass = stock <= 2 ? 'low' : stock <= 5 ? 'warn' : 'good';
@@ -159,6 +198,7 @@ function renderInventory(products) {
           <input type="number" min="1" max="100" value="5" data-restock-input="${esc(product.id)}" aria-label="Stock amount for ${esc(product.name)}">
           <button type="button" class="compact-btn" data-reduce="${esc(product.id)}">− Remove</button>
           <button type="button" class="compact-btn primary" data-restock="${esc(product.id)}">+ Add</button>
+          <button type="button" class="compact-btn" data-edit="${esc(product.id)}">Edit</button>
           <button type="button" class="compact-btn" style="color:#b3261e" data-delete="${esc(product.id)}" data-name="${esc(product.name)}">Delete</button>
         </div>
       </div>
@@ -167,6 +207,7 @@ function renderInventory(products) {
 
   host.querySelectorAll('[data-restock]').forEach(button => button.onclick = () => restockProduct(button));
   host.querySelectorAll('[data-reduce]').forEach(button => button.onclick = () => reduceStock(button));
+  host.querySelectorAll('[data-edit]').forEach(button => button.onclick = () => openEditProduct(productsById[button.dataset.edit]));
   host.querySelectorAll('[data-delete]').forEach(button => button.onclick = () => deleteProduct(button));
 }
 

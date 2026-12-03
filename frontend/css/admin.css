@@ -497,6 +497,10 @@
   white-space: nowrap;
 }
 
+.restock-row [data-edit] {
+  grid-column: 1 / span 2;
+}
+
 .compact-btn.primary {
   border: 0;
   color: #fff;

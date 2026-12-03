@@ -259,6 +259,44 @@ exports.addProduct = async (req, res) => {
   res.status(201).json(added);
 };
 
+exports.updateProduct = async (req, res) => {
+  const id = Number(req.params.productId);
+  const body = req.body || {};
+  const current = await productStore.getById(id);
+  if (!current || !current.is_active) return res.status(404).json({ error: 'Product not found' });
+
+  const fields = {};
+  if (body.name !== undefined) {
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    if (!name || name.length > 100) return res.status(400).json({ error: 'Name is required (max 100 characters)' });
+    fields.name = name;
+  }
+  if (body.price !== undefined) {
+    const price = Number(body.price);
+    if (body.price === '' || body.price === null || !Number.isFinite(price) || price < 0 || price >= 100000000)
+      return res.status(400).json({ error: 'Enter a valid price' });
+    fields.price = price;
+  }
+  for (const key of ['category', 'image_url', 'description']) {
+    if (body[key] === undefined) continue;
+    if (typeof body[key] !== 'string') return res.status(400).json({ error: `Invalid ${key}` });
+    fields[key] = body[key].trim() || null;
+  }
+  if (fields.description && fields.description.length > 300)
+    return res.status(400).json({ error: 'Description must be 300 characters or fewer' });
+  if (!Object.keys(fields).length) return res.status(400).json({ error: 'Nothing to update' });
+
+  const updated = await productStore.update(id, fields);
+  if (!updated) return res.status(404).json({ error: 'Product not found' });
+  const changed = {};
+  for (const key of Object.keys(fields)) {
+    if (key === 'image_url') { changed.image_url = 'changed'; continue; }
+    changed[key] = { from: current[key], to: updated[key] };
+  }
+  await recordAudit({ actor: req.user.id, action: 'PRODUCT_UPDATED', entity: 'product', entityId: id, details: changed });
+  res.json(updated);
+};
+
 exports.queue = (req, res) => res.json(getQueue(Number(req.params.productId)));
 
 exports.restock = async (req, res) => {
