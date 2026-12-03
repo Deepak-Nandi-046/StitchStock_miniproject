@@ -26,6 +26,7 @@ r.get('/health', wrap(async (req, res) => {
 
 r.post('/auth/login', wrap(a.login));
 r.post('/auth/login/verify', wrap(a.verifyLogin));
+r.post('/auth/login/resend', wrap(a.resendLoginOtp));
 r.post('/auth/register', wrap(a.register));
 r.post('/auth/password-reset/request', wrap(a.requestPasswordReset));
 r.post('/auth/password-reset/complete', wrap(a.completePasswordReset));

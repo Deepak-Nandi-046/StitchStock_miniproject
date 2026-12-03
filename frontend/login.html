@@ -9,6 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/login.css?v=full-background-2">
+<style>
+  .otp-timer { margin: 10px 0 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--login-muted, #8a6b74); }
+  .otp-timer.expired { color: #b3263e; }
+</style>
 </head>
 <body class="login">
 <div class="login-decor login-decor-left" aria-hidden="true">♡　♡</div>
@@ -89,6 +93,7 @@
       <p class="error" id="oerr" role="alert"></p>
       <button class="primary" type="button" id="verify">Verify and log in <span aria-hidden="true">→</span></button>
     </div>
+    <p class="otp-timer" id="otpTimer" role="timer" aria-live="polite"></p>
     <p class="otp-actions"><button type="button" id="resend" disabled>Resend code <span id="resendTimer"></span></button></p>
   </section>
 
@@ -102,7 +107,8 @@
   const loginRole = requestedRole === 'owner' || requestedRole === 'customer' ? requestedRole : null;
   let challengeId = null;
   let resendTimerId = null;
-  let resendSeconds = 30;
+  let otpExpiresAt = 0;          // when the current code stops working
+  let resendAvailableAt = 0;     // when "Resend code" unlocks
   const $ = id => document.getElementById(id);
   const msg = text => { $('err').textContent = text; $('err').classList.remove('success'); };
   const otpMsg = text => { $('oerr').textContent = text; };
@@ -126,34 +132,61 @@
     $('roleSwitch').hidden = reg;
   }
 
-  function startResendTimer() {
+  const secondsLeft = at => Math.max(0, Math.ceil((at - Date.now()) / 1000));
+  const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+  // api() only returns a message on errors; here we also need the status code and retryAfter.
+  async function otpRequest(path, body) {
+    const response = await fetch(apiUrl(path), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    let data = {};
+    try { data = await response.json(); } catch (error) {}
+    return { ok: response.ok, status: response.status, data };
+  }
+
+  function tickOtpTimers() {
+    const expires = secondsLeft(otpExpiresAt);
+    const resend = secondsLeft(resendAvailableAt);
+    $('otpTimer').textContent = expires ? `Code expires in ${clock(expires)}` : 'This code has expired. Request a new one.';
+    $('otpTimer').classList.toggle('expired', !expires);
+    $('resend').disabled = resend > 0;
+    $('resendTimer').textContent = resend ? `(${clock(resend)})` : '';
+    if (!expires && !resend) clearInterval(resendTimerId);
+  }
+
+  function runOtpTimers() {
     clearInterval(resendTimerId);
-    resendSeconds = 30;
-    $('resend').disabled = true;
-    $('resendTimer').textContent = `(${resendSeconds}s)`;
-    resendTimerId = setInterval(() => {
-      resendSeconds -= 1;
-      $('resendTimer').textContent = resendSeconds ? `(${resendSeconds}s)` : '';
-      if (!resendSeconds) {
-        clearInterval(resendTimerId);
-        $('resend').disabled = false;
-      }
-    }, 1000);
+    tickOtpTimers();
+    resendTimerId = setInterval(tickOtpTimers, 1000);
+  }
+
+  function startOtpTimers(expiresIn, resendIn) {
+    otpExpiresAt = Date.now() + expiresIn * 1000;
+    resendAvailableAt = Date.now() + resendIn * 1000;
+    runOtpTimers();
   }
 
   function showOtp(r) {
     challengeId = r.challengeId;
     $('viewLogin').hidden = true;
     $('viewOtp').hidden = false;
-    $('maskedEmail').textContent = $('email').value.trim().replace(/^(.{2}).*(@.*)$/, '$1•••$2');
+    $('maskedEmail').textContent = r.maskedEmail || $('email').value.trim().replace(/^(.{2}).*(@.*)$/, '$1•••$2');
     $('otp').value = '';
     otpMsg('');
-    if (r.demoOtp) {
-      $('oerr').textContent = `Demo verification code: ${r.demoOtp}`;
-      $('oerr').classList.add('demo-message');
-    }
-    startResendTimer();
+    startOtpTimers(r.expiresIn ?? 120, r.resendIn ?? 120);
     $('otp').focus();
+  }
+
+  function backToLogin(message) {
+    clearInterval(resendTimerId);
+    challengeId = null;
+    $('viewOtp').hidden = true;
+    $('viewLogin').hidden = false;
+    $('otp').value = '';
+    $('pw').value = '';
+    msg(message || '');
+    $('email').focus();
   }
 
   $('tog').onclick = () => { reg = !reg; msg(''); setRegistrationMode(); };
@@ -181,15 +214,29 @@
   $('google').onclick = notifyComingSoon;
   $('apple').onclick = notifyComingSoon;
 
-  $('back').onclick = () => {
-    clearInterval(resendTimerId);
-    challengeId = null;
-    $('viewOtp').hidden = true;
-    $('viewLogin').hidden = false;
-    $('otp').value = '';
-    $('email').focus();
+  $('back').onclick = () => backToLogin();
+  $('resend').onclick = async () => {
+    otpMsg('');
+    $('resend').disabled = true;
+    try {
+      const { ok, status, data } = await otpRequest('/auth/login/resend', { challengeId });
+      if (ok) {
+        $('otp').value = '';
+        if (data.maskedEmail) $('maskedEmail').textContent = data.maskedEmail;
+        startOtpTimers(data.expiresIn, data.resendIn);
+        toast('A new code has been sent');
+        $('otp').focus();
+        return;
+      }
+      if (status === 410) return backToLogin(data.error);
+      if (status === 429 && data.retryAfter) resendAvailableAt = Date.now() + data.retryAfter * 1000;
+      otpMsg(data.error || 'Could not send a new code. Please try again.');
+    } catch (error) {
+      otpMsg('Could not reach the server. Please try again.');
+    }
+    runOtpTimers();
   };
-  $('resend').onclick = () => { notifyComingSoon(); startResendTimer(); };
+  $('otp').oninput = () => { $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 6); };
 
   $('f').onsubmit = async event => {
     event.preventDefault();
@@ -202,7 +249,8 @@
       const response = await api(registering ? '/auth/register' : '/auth/login', 'POST', {
         name: $('name').value.trim(),
         email: $('email').value.trim(),
-        password: $('pw').value
+        password: $('pw').value,
+        role: loginRole || undefined
       });
       if (registering) {
         reg = false;
@@ -231,14 +279,22 @@
 
   $('verify').onclick = async () => {
     otpMsg('');
-    if (!/^\d{6}$/.test($('otp').value.trim())) return otpMsg('Please enter the 6-digit code sent to your email.');
+    const code = $('otp').value.trim();
+    if (!/^\d{6}$/.test(code)) return otpMsg('Please enter the 6-digit code sent to your email.');
     $('verify').disabled = true;
     try {
-      const response = await api('/auth/login/verify', 'POST', { challengeId, otp: $('otp').value.trim() });
-      store.set(response.token, response.user);
-      location.href = response.user.role === 'owner' ? 'owner.html' : 'index.html';
+      const { ok, status, data } = await otpRequest('/auth/login/verify', { challengeId, otp: code });
+      if (!ok) {
+        if (status === 410 || status === 429) return backToLogin(data.error);   // code used up or too many wrong tries
+        otpMsg(data.error || 'Could not verify the code.');
+        $('otp').select();
+        return;
+      }
+      if (loginRole && data.user.role !== loginRole) return backToLogin('Wrong email or password');
+      store.set(data.token, data.user);
+      location.href = data.user.role === 'owner' ? 'owner.html' : 'index.html';
     } catch (error) {
-      otpMsg(error.message);
+      otpMsg('Could not reach the server. Please try again.');
     } finally {
       $('verify').disabled = false;
     }

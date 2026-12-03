@@ -6,7 +6,8 @@ const customerStore = require('../db/customerStore');
 const profileStore = require('../db/profileStore');
 const { createClient } = require('@supabase/supabase-js');
 const passwordResetTokens = require('../auth/passwordResetTokens');
-const { sendPasswordResetLink } = require('../auth/mailer');
+const { sendPasswordResetLink, sendLoginOtp } = require('../auth/mailer');
+const loginOtp = require('../auth/loginOtp');
 
 const seedDemoUsers = () => {
   if (process.env.DEMO_LOGIN === 'false') return;
@@ -60,26 +61,56 @@ function getPasswordResetBaseUrl() {
   return url.origin;
 }
 
+// ---- Login with an emailed one-time code (OTP) ------------------------------------------------
+// 1. POST /auth/login          checks email + password, then emails a 6-digit code
+// 2. POST /auth/login/verify   checks the code and only then returns the login token
+// 3. POST /auth/login/resend   emails a new code (allowed 2 minutes after the previous one)
+
+// OTPs for the admin can go to a real inbox even if the admin account uses a placeholder email
+// such as admin@example.com: set ADMIN_OTP_EMAIL in .env.
+const otpRecipient = user =>
+  user.role === 'owner' && process.env.ADMIN_OTP_EMAIL ? process.env.ADMIN_OTP_EMAIL.trim() : user.email;
+
+async function startLoginOtp(res, user, createdAt) {
+  const recipient = String(otpRecipient(user) || '').trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(recipient))
+    return res.status(400).json({ error: 'This account has no valid email address to send a code to.' });
+  const challenge = await loginOtp.issue({
+    userId: String(user.id),
+    email: recipient,
+    sessionUser: { id: user.id, name: user.name, email: user.email, role: user.role, createdAt },
+  });
+  if (challenge.code) {              // null = a code sent less than 2 minutes ago is still valid
+    try {
+      await sendLoginOtp(recipient, challenge.code);
+    } catch (error) {
+      await loginOtp.discard(challenge.challengeId);
+      console.error('Login OTP email failed:', error.code || error.message);
+      return res.status(503).json({ error: 'We could not send the verification email. Please try again in a moment.' });
+    }
+  }
+  res.json({
+    otpRequired: true,
+    challengeId: challenge.challengeId,
+    maskedEmail: loginOtp.maskEmail(recipient),
+    expiresIn: challenge.expiresIn,
+    resendIn: challenge.resendIn,
+  });
+}
+
 exports.login = async (req, res) => {
-  const { email, password } = req.body || {};
+  const { email, password, role } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'Please enter your email and password.' });
+  const wrongRole = user => ['owner', 'customer'].includes(role) && user.role !== role;
   if (process.env.DEMO_LOGIN !== 'false') {
     seedDemoUsers();
     const demoUser = users.findByEmail(email.trim());
     if (demoUser) {
       if (!users.check(password, demoUser.pw))
         return res.status(401).json({ error: 'Wrong email or password' });
-      const savedProfile = await profileStore.get(demoUser.id, {});
-      const u = {
-        id: demoUser.id,
-        name: savedProfile.name || demoUser.name,
-        email: savedProfile.email || demoUser.email,
-        role: demoUser.role,
-        avatarUrl: savedProfile.avatarUrl || '',
-      };
-      await customerStore.upsert({ ...u, createdAt: demoUser.createdAt }, true);
-      await recordAudit({ actor: u.id, action: 'LOGIN', entity: 'user', entityId: u.id });
-      return res.json({ token: sign({ id: u.id, role: u.role, name: u.name, email: u.email }), user: u });
+      if (wrongRole(demoUser)) return res.status(401).json({ error: 'Wrong email or password' });
+      return startLoginOtp(res, { id: demoUser.id, name: demoUser.name, email: demoUser.email, role: demoUser.role },
+        demoUser.createdAt);
     }
   }
 
@@ -92,21 +123,47 @@ exports.login = async (req, res) => {
     return res.status(401).json({ error: 'Wrong email or password' });
 
   await customerStore.ensureFromAuth(data.user);     // creates user_profile/customer rows if missing
-  const savedProfile = await profileStore.get(data.user.id, {});
   const u = await view(data.user);
-  if (savedProfile.name) u.name = savedProfile.name;
-  if (savedProfile.email) u.email = savedProfile.email;
-  if (savedProfile.avatarUrl) u.avatarUrl = savedProfile.avatarUrl;
-  await customerStore.upsert({ ...u, createdAt: data.user.created_at }, true);
-  await recordAudit({ actor: u.id, action: 'LOGIN', entity: 'user', entityId: u.id });
-  res.json({
-    token: sign({ id: u.id, role: u.role, name: u.name, email: u.email }),
-    user: u,
-  });
+  if (wrongRole(u)) return res.status(401).json({ error: 'Wrong email or password' });
+  await startLoginOtp(res, u, data.user.created_at);
 };
 
+// Step 2: the right code completes the login (this is where the token is issued).
 exports.verifyLogin = async (req, res) => {
-  return res.status(410).json({ error: 'Password login is now handled directly by Supabase Authentication.' });
+  const { challengeId, otp } = req.body || {};
+  const result = await loginOtp.verify(challengeId, typeof otp === 'string' ? otp.trim() : '');
+  if (!result.ok) return res.status(result.status).json({ error: result.error, expired: result.expired });
+
+  const s = result.sessionUser;
+  const savedProfile = await profileStore.get(s.id, {});
+  const u = {
+    id: s.id,
+    name: savedProfile.name || s.name,
+    email: savedProfile.email || s.email,
+    role: s.role,
+  };
+  if (savedProfile.avatarUrl) u.avatarUrl = savedProfile.avatarUrl;
+  await customerStore.upsert({ ...u, createdAt: s.createdAt }, true);
+  await recordAudit({ actor: u.id, action: 'LOGIN', entity: 'user', entityId: u.id });
+  res.json({ token: sign({ id: u.id, role: u.role, name: u.name, email: u.email }), user: u });
+};
+
+exports.resendLoginOtp = async (req, res) => {
+  const { challengeId } = req.body || {};
+  const result = await loginOtp.resend(challengeId);
+  if (!result.ok) return res.status(result.status).json({ error: result.error, retryAfter: result.retryAfter });
+  try {
+    await sendLoginOtp(result.email, result.code);
+  } catch (error) {
+    await loginOtp.abandonSend(challengeId);
+    console.error('Login OTP resend failed:', error.code || error.message);
+    return res.status(503).json({ error: 'We could not send the verification email. Please try again in a moment.' });
+  }
+  res.json({
+    maskedEmail: loginOtp.maskEmail(result.email),
+    expiresIn: result.expiresIn,
+    resendIn: result.resendIn,
+  });
 };
 exports.register = async (req, res) => {
   const { name, email, password } = req.body || {};
