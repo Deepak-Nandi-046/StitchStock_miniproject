@@ -1,305 +1,330 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StitchStock · Log in</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/login.css?v=full-background-2">
-<style>
-  .otp-timer { margin: 10px 0 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--login-muted, #8a6b74); }
-  .otp-timer.expired { color: #b3263e; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StitchStock · Log in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css?v=full-background-2">
+  <style>
+    .otp-timer {
+      margin: 10px 0 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--login-muted, #8a6b74);
+    }
+
+    .otp-timer.expired {
+      color: #b3263e;
+    }
+  </style>
 </head>
+
 <body class="login">
-<div class="login-decor login-decor-left" aria-hidden="true">♡　♡</div>
-<div class="login-decor login-decor-right" aria-hidden="true">
-  <span class="flower flower-coral">✿</span><span class="flower flower-berry">✿</span>
-</div>
-<main class="login-card">
-  <div class="card-flower card-flower-bottom" aria-hidden="true">✿</div>
+  <div class="login-decor login-decor-left" aria-hidden="true">♡　♡</div>
+  <div class="login-decor login-decor-right" aria-hidden="true">
+    <span class="flower flower-coral">✿</span><span class="flower flower-berry">✿</span>
+  </div>
+  <main class="login-card">
+    <div class="card-flower card-flower-bottom" aria-hidden="true">✿</div>
 
-  <section id="viewLogin" aria-labelledby="welcome">
-    <div class="brand">
-      <div class="yarn-logo" aria-hidden="true">
-        <img src="assets/yarn-logo.png" alt="StitchStock yarn logo">
-      </div>
-      <h1><span>Stitch</span><strong>Stock</strong></h1>
-      <small>Handmade with Love <span aria-hidden="true">♥</span></small>
-    </div>
-    <h2 id="welcome">Welcome Back!</h2>
-    <p class="subtitle" id="sub">Log in to continue your crochet journey ♡</p>
-
-    <form id="f" novalidate>
-      <div class="field" id="nameRow" hidden>
-        <label for="name">Name</label>
-        <div class="input-wrap">
-          <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"></circle><path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"></path></svg></span>
-          <input id="name" autocomplete="name" placeholder="Your name">
+    <section id="viewLogin" aria-labelledby="welcome">
+      <div class="brand">
+        <div class="yarn-logo" aria-hidden="true">
+          <img src="assets/yarn-logo.png" alt="StitchStock yarn logo">
         </div>
+        <h1><span>Stitch</span><strong>Stock</strong></h1>
+        <small>Handmade with Love <span aria-hidden="true">♥</span></small>
       </div>
-      <div class="field" id="emailRow">
-        <label for="email">Email address</label>
-        <div class="input-wrap">
-          <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></span>
-          <input id="email" type="email" autocomplete="email" placeholder="Email address" required>
+      <h2 id="welcome">Welcome Back!</h2>
+      <p class="subtitle" id="sub">Log in to continue your crochet journey ♡</p>
+
+      <form id="f" novalidate>
+        <div class="field" id="nameRow" hidden>
+          <label for="name">Name</label>
+          <div class="input-wrap">
+            <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="3"></circle>
+                <path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"></path>
+              </svg></span>
+            <input id="name" autocomplete="name" placeholder="Your name">
+          </div>
         </div>
-      </div>
-      <div class="field" id="passwordRow">
-        <label for="pw">Password</label>
-        <div class="input-wrap">
-          <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span>
-          <input id="pw" type="password" autocomplete="current-password" maxlength="64" placeholder="Password" required>
-          <button type="button" class="icon-button" id="eye" aria-label="Show password" aria-pressed="false">
-            <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
-            <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.9A10.7 10.7 0 0 1 12 7c6 0 9.5 5 9.5 5a17 17 0 0 1-3.2 3.3M6.7 6.8C4 8.3 2.5 12 2.5 12s3.5 5 9.5 5c1.2 0 2.3-.2 3.2-.6"></path></svg>
-          </button>
+        <div class="field" id="emailRow">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="m4 7 8 6 8-6"></path>
+              </svg></span>
+            <input id="email" type="email" autocomplete="email" placeholder="Email address" required>
+          </div>
         </div>
+        <div class="field" id="passwordRow">
+          <label for="pw">Password</label>
+          <div class="input-wrap">
+            <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg></span>
+            <input id="pw" type="password" autocomplete="current-password" maxlength="64" placeholder="Password"
+              required>
+            <button type="button" class="icon-button" id="eye" aria-label="Show password" aria-pressed="false">
+              <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path>
+                <circle cx="12" cy="12" r="2.5"></circle>
+              </svg>
+              <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m3 3 18 18M10.6 6.9A10.7 10.7 0 0 1 12 7c6 0 9.5 5 9.5 5a17 17 0 0 1-3.2 3.3M6.7 6.8C4 8.3 2.5 12 2.5 12s3.5 5 9.5 5c1.2 0 2.3-.2 3.2-.6">
+                </path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <ul class="password-rules" id="passwordRules" hidden>
+          <li>8–64 characters</li>
+          <li>Uppercase and lowercase letter</li>
+          <li>Number and special character</li>
+        </ul>
+        <button type="button" class="forgot" id="forgot">Forgot password?</button>
+        <p class="error" id="err" role="alert"></p>
+        <button class="primary" id="go">Log In <span aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="divider" aria-hidden="true"><span>OR</span></div>
+      <button type="button" class="social-button" id="google"><b class="google-g">G</b>Continue with Google</button>
+      <button type="button" class="social-button" id="apple"><b class="apple-logo">●</b>Continue with Apple</button>
+
+      <p class="switch" id="switchRow"><span id="swText">Don't have an account?</span> <button type="button"
+          id="tog">Create Account</button></p>
+
+    </section>
+
+    <section id="viewOtp" hidden aria-labelledby="otpHeading">
+      <button type="button" class="back-link" id="back" aria-label="Back to login">← Back</button>
+      <div class="brand compact">
+        <div class="yarn-logo" aria-hidden="true">
+          <img src="assets/yarn-logo.png" alt="StitchStock yarn logo">
+        </div>
+        <h1><span>Stitch</span><strong>Stock</strong></h1>
       </div>
-      <ul class="password-rules" id="passwordRules" hidden>
-        <li>8–64 characters</li><li>Uppercase and lowercase letter</li><li>Number and special character</li>
-      </ul>
-      <button type="button" class="forgot" id="forgot">Forgot password?</button>
-      <p class="error" id="err" role="alert"></p>
-      <button class="primary" id="go">Log In <span aria-hidden="true">→</span></button>
-    </form>
-
-    <div class="divider" aria-hidden="true"><span>OR</span></div>
-    <button type="button" class="social-button" id="google"><b class="google-g">G</b>Continue with Google</button>
-    <button type="button" class="social-button" id="apple"><b class="apple-logo">●</b>Continue with Apple</button>
-
-    <p class="switch" id="switchRow"><span id="swText">Don't have an account?</span> <button type="button" id="tog">Create Account</button></p>
-    <p class="switch" id="roleSwitch"><a id="roleSwitchLink" href="login.html?role=owner">Admin login</a></p>
-  </section>
-
-  <section id="viewOtp" hidden aria-labelledby="otpHeading">
-    <button type="button" class="back-link" id="back" aria-label="Back to login">← Back</button>
-    <div class="brand compact">
-      <div class="yarn-logo" aria-hidden="true">
-        <img src="assets/yarn-logo.png" alt="StitchStock yarn logo">
+      <h2 id="otpHeading">Check your email</h2>
+      <p class="subtitle">Enter the 6-digit code sent to <strong id="maskedEmail"></strong>.</p>
+      <div id="fo" role="form">
+        <div class="field otp-field">
+          <label for="otp">Email verification code</label>
+          <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"
+            placeholder="000000" aria-describedby="oerr">
+        </div>
+        <p class="error" id="oerr" role="alert"></p>
+        <button class="primary" type="button" id="verify">Verify and log in <span aria-hidden="true">→</span></button>
       </div>
-      <h1><span>Stitch</span><strong>Stock</strong></h1>
-    </div>
-    <h2 id="otpHeading">Check your email</h2>
-    <p class="subtitle">Enter the 6-digit code sent to <strong id="maskedEmail"></strong>.</p>
-    <div id="fo" role="form">
-      <div class="field otp-field">
-        <label for="otp">Email verification code</label>
-        <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" aria-describedby="oerr">
-      </div>
-      <p class="error" id="oerr" role="alert"></p>
-      <button class="primary" type="button" id="verify">Verify and log in <span aria-hidden="true">→</span></button>
-    </div>
-    <p class="otp-timer" id="otpTimer" role="timer" aria-live="polite"></p>
-    <p class="otp-actions"><button type="button" id="resend" disabled>Resend code <span id="resendTimer"></span></button></p>
-  </section>
+      <p class="otp-timer" id="otpTimer" role="timer" aria-live="polite"></p>
+      <p class="otp-actions"><button type="button" id="resend" disabled>Resend code <span
+            id="resendTimer"></span></button></p>
+    </section>
 
-</main>
-<div id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/api.js"></script>
-<script>
-  let reg = false;
-  const requestedRole = new URLSearchParams(location.search).get('role');
-  const loginRole = requestedRole === 'owner' || requestedRole === 'customer' ? requestedRole : null;
-  let challengeId = null;
-  let resendTimerId = null;
-  let otpExpiresAt = 0;          // when the current code stops working
-  let resendAvailableAt = 0;     // when "Resend code" unlocks
-  const $ = id => document.getElementById(id);
-  const msg = text => { $('err').textContent = text; $('err').classList.remove('success'); };
-  const otpMsg = text => { $('oerr').textContent = text; };
-  const notifyComingSoon = () => toast('Coming soon');
-  const isStrongPassword = password =>
-    password.length >= 8 && password.length <= 64 &&
-    /[A-Z]/.test(password) && /[a-z]/.test(password) &&
-    /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
-  const passwordError = 'Password must be 8-64 characters and include uppercase, lowercase, a number, and a special character.';
+  <script src="js/api.js"></script>
+  <script>
+    let reg = false;
 
-  function setRegistrationMode() {
-    $('nameRow').hidden = !reg;
-    $('passwordRules').hidden = !reg;
-    document.querySelector('.login-card').classList.toggle('registration-mode', reg);
-    $('forgot').hidden = reg;
-    $('go').innerHTML = reg ? 'Create Account' : 'Log In <span aria-hidden="true">→</span>';
-    $('tog').textContent = reg ? 'Log in' : 'Create Account';
-    $('swText').textContent = reg ? 'Already have an account?' : "Don't have an account?";
-    $('sub').textContent = reg ? 'Create a customer account to start ordering.' : 'Log in to continue your crochet journey ♡';
-    $('pw').autocomplete = reg ? 'new-password' : 'current-password';
-    $('roleSwitch').hidden = reg;
-  }
+    let challengeId = null;
+    let resendTimerId = null;
+    let otpExpiresAt = 0;          // when the current code stops working
+    let resendAvailableAt = 0;     // when "Resend code" unlocks
+    const $ = id => document.getElementById(id);
+    const msg = text => { $('err').textContent = text; $('err').classList.remove('success'); };
+    const otpMsg = text => { $('oerr').textContent = text; };
+    const notifyComingSoon = () => toast('Coming soon');
+    const isStrongPassword = password =>
+      password.length >= 8 && password.length <= 64 &&
+      /[A-Z]/.test(password) && /[a-z]/.test(password) &&
+      /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
+    const passwordError = 'Password must be 8-64 characters and include uppercase, lowercase, a number, and a special character.';
 
-  const secondsLeft = at => Math.max(0, Math.ceil((at - Date.now()) / 1000));
-  const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    function setRegistrationMode() {
+      $('nameRow').hidden = !reg;
+      $('passwordRules').hidden = !reg;
+      document.querySelector('.login-card').classList.toggle('registration-mode', reg);
+      $('forgot').hidden = reg;
+      $('go').innerHTML = reg ? 'Create Account' : 'Log In <span aria-hidden="true">→</span>';
+      $('tog').textContent = reg ? 'Log in' : 'Create Account';
+      $('swText').textContent = reg ? 'Already have an account?' : "Don't have an account?";
+      $('sub').textContent = reg ? 'Create a customer account to start ordering.' : 'Log in to continue your crochet journey ♡';
+      $('pw').autocomplete = reg ? 'new-password' : 'current-password';
 
-  // api() only returns a message on errors; here we also need the status code and retryAfter.
-  async function otpRequest(path, body) {
-    const response = await fetch(apiUrl(path), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
-    let data = {};
-    try { data = await response.json(); } catch (error) {}
-    return { ok: response.ok, status: response.status, data };
-  }
-
-  function tickOtpTimers() {
-    const expires = secondsLeft(otpExpiresAt);
-    const resend = secondsLeft(resendAvailableAt);
-    $('otpTimer').textContent = expires ? `Code expires in ${clock(expires)}` : 'This code has expired. Request a new one.';
-    $('otpTimer').classList.toggle('expired', !expires);
-    $('resend').disabled = resend > 0;
-    $('resendTimer').textContent = resend ? `(${clock(resend)})` : '';
-    if (!expires && !resend) clearInterval(resendTimerId);
-  }
-
-  function runOtpTimers() {
-    clearInterval(resendTimerId);
-    tickOtpTimers();
-    resendTimerId = setInterval(tickOtpTimers, 1000);
-  }
-
-  function startOtpTimers(expiresIn, resendIn) {
-    otpExpiresAt = Date.now() + expiresIn * 1000;
-    resendAvailableAt = Date.now() + resendIn * 1000;
-    runOtpTimers();
-  }
-
-  function showOtp(r) {
-    challengeId = r.challengeId;
-    $('viewLogin').hidden = true;
-    $('viewOtp').hidden = false;
-    $('maskedEmail').textContent = r.maskedEmail || $('email').value.trim().replace(/^(.{2}).*(@.*)$/, '$1•••$2');
-    $('otp').value = '';
-    otpMsg('');
-    startOtpTimers(r.expiresIn ?? 120, r.resendIn ?? 120);
-    $('otp').focus();
-  }
-
-  function backToLogin(message) {
-    clearInterval(resendTimerId);
-    challengeId = null;
-    $('viewOtp').hidden = true;
-    $('viewLogin').hidden = false;
-    $('otp').value = '';
-    $('pw').value = '';
-    msg(message || '');
-    $('email').focus();
-  }
-
-  $('tog').onclick = () => { reg = !reg; msg(''); setRegistrationMode(); };
-  $('eye').onclick = () => {
-    const show = $('pw').type === 'password';
-    $('pw').type = show ? 'text' : 'password';
-    $('eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    $('eye').setAttribute('aria-pressed', String(show));
-    $('eye').classList.toggle('is-visible', show);
-  };
-  $('forgot').onclick = () => {
-    location.href = `forgot-password.html?role=${encodeURIComponent(loginRole || 'customer')}`;
-  };
-  $('roleSwitchLink').href = loginRole === 'owner' ? 'login.html?role=customer' : 'login.html?role=owner';
-  $('roleSwitchLink').textContent = loginRole === 'owner' ? 'Customer login' : 'Admin login';
-  if (new URLSearchParams(location.search).get('reset') === 'success') {
-    $('err').textContent = 'Your password has been reset successfully.';
-    $('err').classList.add('success');
-  }
-  if (loginRole === 'owner') {
-    $('welcome').textContent = 'Admin Login';
-    $('sub').textContent = 'Log in to manage your StitchStock store.';
-    $('switchRow').hidden = true;
-  }
-  $('google').onclick = notifyComingSoon;
-  $('apple').onclick = notifyComingSoon;
-
-  $('back').onclick = () => backToLogin();
-  $('resend').onclick = async () => {
-    otpMsg('');
-    $('resend').disabled = true;
-    try {
-      const { ok, status, data } = await otpRequest('/auth/login/resend', { challengeId });
-      if (ok) {
-        $('otp').value = '';
-        if (data.maskedEmail) $('maskedEmail').textContent = data.maskedEmail;
-        startOtpTimers(data.expiresIn, data.resendIn);
-        toast('A new code has been sent');
-        $('otp').focus();
-        return;
-      }
-      if (status === 410) return backToLogin(data.error);
-      if (status === 429 && data.retryAfter) resendAvailableAt = Date.now() + data.retryAfter * 1000;
-      otpMsg(data.error || 'Could not send a new code. Please try again.');
-    } catch (error) {
-      otpMsg('Could not reach the server. Please try again.');
     }
-    runOtpTimers();
-  };
-  $('otp').oninput = () => { $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 6); };
 
-  $('f').onsubmit = async event => {
-    event.preventDefault();
-    msg('');
-    if (!$('email').value.trim() || !$('pw').value) return msg('Please enter your email and password.');
-    if (reg && !isStrongPassword($('pw').value)) return msg(passwordError);
-    $('go').disabled = true;
-    try {
-      const registering = reg;
-      const response = await api(registering ? '/auth/register' : '/auth/login', 'POST', {
-        name: $('name').value.trim(),
-        email: $('email').value.trim(),
-        password: $('pw').value,
-        role: loginRole || undefined
+    const secondsLeft = at => Math.max(0, Math.ceil((at - Date.now()) / 1000));
+    const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+    // api() only returns a message on errors; here we also need the status code and retryAfter.
+    async function otpRequest(path, body) {
+      const response = await fetch(apiUrl(path), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       });
-      if (registering) {
-        reg = false;
-        setRegistrationMode();
-        $('name').value = '';
-        $('pw').value = '';
-        $('err').textContent = response.message || 'Account created. Please log in to continue.';
-        $('err').classList.add('success');
-        $('email').focus();
-        return;
-      }
-      if (response.challengeId) {
-        showOtp(response);
-        return;
-      }
-      if (loginRole && response.user.role !== loginRole)
-        return msg('Wrong email or password');
-      store.set(response.token, response.user);
-      location.href = response.user.role === 'owner' ? 'owner.html' : 'index.html';
-    } catch (error) {
-      msg(error.message);
-    } finally {
-      $('go').disabled = false;
+      let data = {};
+      try { data = await response.json(); } catch (error) { }
+      return { ok: response.ok, status: response.status, data };
     }
-  };
 
-  $('verify').onclick = async () => {
-    otpMsg('');
-    const code = $('otp').value.trim();
-    if (!/^\d{6}$/.test(code)) return otpMsg('Please enter the 6-digit code sent to your email.');
-    $('verify').disabled = true;
-    try {
-      const { ok, status, data } = await otpRequest('/auth/login/verify', { challengeId, otp: code });
-      if (!ok) {
-        if (status === 410 || status === 429) return backToLogin(data.error);   // code used up or too many wrong tries
-        otpMsg(data.error || 'Could not verify the code.');
-        $('otp').select();
-        return;
-      }
-      if (loginRole && data.user.role !== loginRole) return backToLogin('Wrong email or password');
-      store.set(data.token, data.user);
-      location.href = data.user.role === 'owner' ? 'owner.html' : 'index.html';
-    } catch (error) {
-      otpMsg('Could not reach the server. Please try again.');
-    } finally {
-      $('verify').disabled = false;
+    function tickOtpTimers() {
+      const expires = secondsLeft(otpExpiresAt);
+      const resend = secondsLeft(resendAvailableAt);
+      $('otpTimer').textContent = expires ? `Code expires in ${clock(expires)}` : 'This code has expired. Request a new one.';
+      $('otpTimer').classList.toggle('expired', !expires);
+      $('resend').disabled = resend > 0;
+      $('resendTimer').textContent = resend ? `(${clock(resend)})` : '';
+      if (!expires && !resend) clearInterval(resendTimerId);
     }
-  };
-  $('otp').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); $('verify').click(); } };
-</script>
+
+    function runOtpTimers() {
+      clearInterval(resendTimerId);
+      tickOtpTimers();
+      resendTimerId = setInterval(tickOtpTimers, 1000);
+    }
+
+    function startOtpTimers(expiresIn, resendIn) {
+      otpExpiresAt = Date.now() + expiresIn * 1000;
+      resendAvailableAt = Date.now() + resendIn * 1000;
+      runOtpTimers();
+    }
+
+    function showOtp(r) {
+      challengeId = r.challengeId;
+      $('viewLogin').hidden = true;
+      $('viewOtp').hidden = false;
+      $('maskedEmail').textContent = r.maskedEmail || $('email').value.trim().replace(/^(.{2}).*(@.*)$/, '$1•••$2');
+      $('otp').value = '';
+      otpMsg('');
+      startOtpTimers(r.expiresIn ?? 120, r.resendIn ?? 120);
+      $('otp').focus();
+    }
+
+    function backToLogin(message) {
+      clearInterval(resendTimerId);
+      challengeId = null;
+      $('viewOtp').hidden = true;
+      $('viewLogin').hidden = false;
+      $('otp').value = '';
+      $('pw').value = '';
+      msg(message || '');
+      $('email').focus();
+    }
+
+    $('tog').onclick = () => { reg = !reg; msg(''); setRegistrationMode(); };
+    $('eye').onclick = () => {
+      const show = $('pw').type === 'password';
+      $('pw').type = show ? 'text' : 'password';
+      $('eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      $('eye').setAttribute('aria-pressed', String(show));
+      $('eye').classList.toggle('is-visible', show);
+    };
+    $('forgot').onclick = () => { location.href = 'forgot-password.html'; };
+    if (new URLSearchParams(location.search).get('reset') === 'success') {
+      $('err').textContent = 'Your password has been reset successfully.';
+      $('err').classList.add('success');
+    }
+
+    $('google').onclick = notifyComingSoon;
+    $('apple').onclick = notifyComingSoon;
+
+    $('back').onclick = () => backToLogin();
+    $('resend').onclick = async () => {
+      otpMsg('');
+      $('resend').disabled = true;
+      try {
+        const { ok, status, data } = await otpRequest('/auth/login/resend', { challengeId });
+        if (ok) {
+          $('otp').value = '';
+          if (data.maskedEmail) $('maskedEmail').textContent = data.maskedEmail;
+          startOtpTimers(data.expiresIn, data.resendIn);
+          toast('A new code has been sent');
+          $('otp').focus();
+          return;
+        }
+        if (status === 410) return backToLogin(data.error);
+        if (status === 429 && data.retryAfter) resendAvailableAt = Date.now() + data.retryAfter * 1000;
+        otpMsg(data.error || 'Could not send a new code. Please try again.');
+      } catch (error) {
+        otpMsg('Could not reach the server. Please try again.');
+      }
+      runOtpTimers();
+    };
+    $('otp').oninput = () => { $('otp').value = $('otp').value.replace(/\D/g, '').slice(0, 6); };
+
+    $('f').onsubmit = async event => {
+      event.preventDefault();
+      msg('');
+      if (!$('email').value.trim() || !$('pw').value) return msg('Please enter your email and password.');
+      if (reg && !isStrongPassword($('pw').value)) return msg(passwordError);
+      $('go').disabled = true;
+      try {
+        const registering = reg;
+        const response = await api(registering ? '/auth/register' : '/auth/login', 'POST', {
+          name: $('name').value.trim(),
+          email: $('email').value.trim(),
+          password: $('pw').value,
+
+        });
+        if (registering) {
+          reg = false;
+          setRegistrationMode();
+          $('name').value = '';
+          $('pw').value = '';
+          $('err').textContent = response.message || 'Account created. Please log in to continue.';
+          $('err').classList.add('success');
+          $('email').focus();
+          return;
+        }
+        if (response.challengeId) {
+          showOtp(response);
+          return;
+        }
+
+        store.set(response.token, response.user);
+        location.href = response.user.role === 'owner' ? 'owner.html' : 'index.html';
+      } catch (error) {
+        msg(error.message);
+      } finally {
+        $('go').disabled = false;
+      }
+    };
+
+    $('verify').onclick = async () => {
+      otpMsg('');
+      const code = $('otp').value.trim();
+      if (!/^\d{6}$/.test(code)) return otpMsg('Please enter the 6-digit code sent to your email.');
+      $('verify').disabled = true;
+      try {
+        const { ok, status, data } = await otpRequest('/auth/login/verify', { challengeId, otp: code });
+        if (!ok) {
+          if (status === 410 || status === 429) return backToLogin(data.error);   // code used up or too many wrong tries
+          otpMsg(data.error || 'Could not verify the code.');
+          $('otp').select();
+          return;
+        }
+
+        store.set(data.token, data.user);
+        location.href = data.user.role === 'owner' ? 'owner.html' : 'index.html';
+      } catch (error) {
+        otpMsg('Could not reach the server. Please try again.');
+      } finally {
+        $('verify').disabled = false;
+      }
+    };
+    $('otp').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); $('verify').click(); } };
+  </script>
 </body>
+
 </html>

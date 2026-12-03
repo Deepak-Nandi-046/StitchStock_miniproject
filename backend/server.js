@@ -1,7 +1,7 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env'), override: true });
 
 const express = require('express');
-const path = require('path');
 const db = require('./db/pool');
 const { restoreQueuesFromDb } = require('./engines/e1-preorder/restore');
 

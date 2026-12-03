@@ -56,7 +56,7 @@ function getPasswordResetBaseUrl() {
     throw new Error('APP_BASE_URL must be a valid public HTTP(S) URL.');
   }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
-      url.search || url.hash || (process.env.NODE_ENV === 'production' && url.protocol !== 'https:'))
+    url.search || url.hash || (process.env.NODE_ENV === 'production' && url.protocol !== 'https:'))
     throw new Error('APP_BASE_URL must be a secure public HTTPS URL in production.');
   return url.origin;
 }
@@ -85,7 +85,7 @@ async function startLoginOtp(res, user, createdAt) {
       await sendLoginOtp(recipient, challenge.code);
     } catch (error) {
       await loginOtp.discard(challenge.challengeId);
-      console.error('Login OTP email failed:', error.code || error.message);
+      console.error('Login OTP email failed:', error.code || '', error.responseCode || '', error.message);
       return res.status(503).json({ error: 'We could not send the verification email. Please try again in a moment.' });
     }
   }
@@ -218,7 +218,7 @@ exports.requestPasswordReset = async (req, res) => {
   const { email, role } = req.body || {};
   if (!/^\S+@\S+\.\S+$/.test(email || ''))
     return res.status(400).json({ error: 'Enter a valid email address.' });
-  if (!['customer', 'owner'].includes(role))
+  if (role && !['customer', 'owner'].includes(role))
     return res.status(400).json({ error: 'Choose a valid account type.' });
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -228,7 +228,7 @@ exports.requestPasswordReset = async (req, res) => {
   try {
     let account = null;
     if (localUser) {
-      if (localUser.role === role)
+      if (!role || localUser.role === role)
         account = { userId: localUser.id, role: localUser.role, provider: 'local' };
     } else if (admin) {
       const { data, error } = await admin.auth.admin.generateLink({
@@ -236,8 +236,11 @@ exports.requestPasswordReset = async (req, res) => {
         email: normalizedEmail,
       });
       if (error && !/user not found/i.test(error.message)) throw error;
-      if (data?.user && (await customerStore.getRole(data.user.id)) === role)
-        account = { userId: data.user.id, role, provider: 'supabase' };
+      if (data?.user) {
+        const found = await customerStore.getRole(data.user.id);
+        if (found && (!role || found === role))
+          account = { userId: data.user.id, role: found, provider: 'supabase' };
+      }
     } else {
       console.error('Supabase password reset is unavailable without SUPABASE_SERVICE_ROLE_KEY.');
     }
@@ -245,7 +248,7 @@ exports.requestPasswordReset = async (req, res) => {
     if (account) {
       const token = passwordResetTokens.issue(account);
       try {
-        const resetLink = `${getPasswordResetBaseUrl()}/reset-password.html#token=${encodeURIComponent(token)}&role=${encodeURIComponent(role)}`;
+        const resetLink = `${getPasswordResetBaseUrl()}/reset-password.html#token=${encodeURIComponent(token)}&role=${encodeURIComponent(account.role)}`;
         await sendPasswordResetLink(normalizedEmail, resetLink);
       } catch (error) {
         passwordResetTokens.revoke(token);
